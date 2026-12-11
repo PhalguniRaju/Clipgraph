@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' clipimg: data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'" />
+  <title>ClipGraph pin</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="pin-body">
+  <div class="pin">
+    <header class="pin-bar">
+      <span id="pinIcon" class="type-ic"></span>
+      <span id="pinTitle" class="pin-title"></span>
+      <div class="pin-actions">
+        <button data-act="copy" title="Copy (Ctrl C)"></button>
+        <button data-act="minimize" title="Minimise"></button>
+        <button data-act="unpin" title="Unpin — back to canvas"></button>
+        <button data-act="close" title="Close (Esc)"></button>
+      </div>
+    </header>
+    <div id="pinBody" class="pin-content"></div>
+    <div id="pinToast" class="pin-toast" hidden></div>
+  </div>
+  <script src="../node_modules/@highlightjs/cdn-assets/highlight.min.js"></script>
+  <script src="icons.js"></script>
+  <script src="cardview.js"></script>
+  <script src="pin.js"></script>
+</body>
+</html>

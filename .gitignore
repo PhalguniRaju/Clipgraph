@@ -1,0 +1,11 @@
+node_modules/
+*.log
+.claude/
+~$*
+.DS_Store
+.env
+
+# Kept local only
+docs/*.docx
+docs/*.pdf
+docs/*.pptx

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' clipimg: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'" />
+  <title>ClipGraph quick search</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="quick-body">
+  <div class="quick">
+    <div class="quick-search">
+      <span id="qIcon"></span>
+      <input id="qInput" type="text" placeholder="Search your clipboard…" spellcheck="false" autocomplete="off" />
+      <kbd>Esc</kbd>
+    </div>
+    <div id="qList" class="quick-list"></div>
+    <footer class="quick-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span><kbd>Enter</kbd> copy</span>
+      <span><kbd>Ctrl</kbd><kbd>Enter</kbd> open ClipGraph</span>
+      <span class="spacer"></span>
+      <span id="qCount"></span>
+    </footer>
+  </div>
+  <script src="icons.js"></script>
+  <script src="cardview.js"></script>
+  <script src="quick.js"></script>
+</body>
+</html>

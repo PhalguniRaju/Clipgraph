@@ -1,0 +1,22 @@
+{
+  "name": "clipgraph",
+  "version": "0.1.0",
+  "description": "ClipGraph - AI-powered spatial clipboard with local semantic search",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/smoke.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@highlightjs/cdn-assets": "^11.12.0",
+    "@huggingface/transformers": "^4.3.2",
+    "lucide-static": "^1.89.0",
+    "sql.js": "^1.17.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1"
+  }
+}

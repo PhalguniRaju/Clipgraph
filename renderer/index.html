@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' clipimg: data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'" />
+  <title>ClipGraph</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div id="app">
+  <!-- ============ Sidebar ============ -->
+  <aside id="sidebar">
+    <div class="sb-top drag">
+      <span class="wordmark">ClipGraph</span>
+    </div>
+
+    <label class="sb-search">
+      <span class="ic-wrap" data-icon="search"></span>
+      <input id="searchInput" type="text" placeholder="Search clips" spellcheck="false" />
+      <kbd>Ctrl F</kbd>
+    </label>
+    <div class="scope" id="scope">
+      <button data-scope="board" class="active">This board</button>
+      <button data-scope="all">All boards</button>
+    </div>
+
+    <div class="sb-scroll">
+      <section class="sb-sec" id="secResults" hidden>
+        <header class="sb-head"><span id="resultsLabel">Results</span></header>
+        <div id="resultList" class="rows"></div>
+      </section>
+
+      <section class="sb-sec" id="secWorkspaces">
+        <header class="sb-head">
+          <span>Workspaces</span>
+          <button class="sb-add" id="addWsSide" title="New workspace" data-icon="plus"></button>
+        </header>
+        <div id="wsList" class="rows"></div>
+      </section>
+
+      <section class="sb-sec" id="secPinned">
+        <header class="sb-head"><span>Pinned</span></header>
+        <div id="pinList" class="rows"></div>
+      </section>
+
+      <section class="sb-sec collapsible" id="secHistory">
+        <header class="sb-head toggle" id="historyToggle">
+          <span class="chev" data-icon="chevron-down"></span><span>Clipboard history</span><span class="count" id="historyCount"></span>
+        </header>
+        <div id="historyList" class="rows"></div>
+      </section>
+    </div>
+
+    <footer class="sb-foot">
+      <div id="semanticStatus" class="status"><span class="dot"></span><span class="txt">Starting…</span></div>
+      <div id="quickHint" class="quick-hint"></div>
+    </footer>
+  </aside>
+
+  <!-- ============ Stage ============ -->
+  <div id="stage">
+    <div id="toolbar" role="toolbar">
+      <button id="wsSwitch" class="tb tb-ws" title="Switch workspace"><span class="ic-wrap" data-icon="layers"></span><span id="wsName">Inbox</span><span class="ic-wrap" data-icon="chevron-down"></span></button>
+      <button id="addWs" class="tb icon" title="New workspace" data-icon="plus"></button>
+      <span class="tb-sep"></span>
+      <button id="captureToggle" class="tb capture" title="Pause or resume clipboard capture"><span class="dot"></span><span class="lbl">Capturing</span></button>
+      <button id="newNote" class="tb" title="New note (N)"><span class="ic-wrap" data-icon="pen-line"></span><span class="lbl">Note</span></button>
+      <button id="newCollection" class="tb" title="New collection (G groups selected cards)"><span class="ic-wrap" data-icon="square-dashed"></span><span class="lbl">Collection</span></button>
+      <button id="suggestToggle" class="tb" title="Show suggested connections"><span class="ic-wrap" data-icon="waypoints"></span><span class="lbl">Suggest links</span></button>
+      <button id="organise" class="tb" title="Group similar cards into collections"><span class="ic-wrap" data-icon="layout-grid"></span><span class="lbl">Organise</span></button>
+      <span class="tb-sep"></span>
+      <button id="zoomOut" class="tb icon" title="Zoom out (Ctrl −)" data-icon="zoom-out"></button>
+      <button id="zoomLabel" class="tb zoom" title="Reset to 100%">100%</button>
+      <button id="zoomIn" class="tb icon" title="Zoom in (Ctrl +)" data-icon="zoom-in"></button>
+      <button id="fit" class="tb icon" title="Fit everything (Ctrl 0)" data-icon="scan"></button>
+      <span class="tb-sep"></span>
+      <button id="aiToggle" class="tb accent" title="Assistant"><span class="ic-wrap" data-icon="sparkles"></span><span class="lbl">Assistant</span></button>
+    </div>
+
+    <div id="canvas" tabindex="0">
+      <div id="world">
+        <div id="collections"></div>
+        <svg id="edges" width="1" height="1">
+          <g id="edgeLayer"></g>
+          <g id="suggestLayer"></g>
+          <path id="tempEdge" />
+        </svg>
+        <div id="cards"></div>
+      </div>
+      <div id="marquee" hidden></div>
+    </div>
+
+    <div id="emptyState" class="empty" hidden>
+      <h2>Your canvas is empty</h2>
+      <p>Copy text, links, code or images anywhere on your computer and they’ll appear here as cards.<br />Click a card to copy it back, then paste with Ctrl V.</p>
+    </div>
+    <div id="linkModeBar" class="mode-bar" hidden>Click a card to connect · <button id="cancelLink" class="linkish">Cancel</button></div>
+    <div class="hint">Drag to pan · Ctrl + scroll to zoom · Shift + drag to select</div>
+  </div>
+
+  <!-- ============ Assistant ============ -->
+  <aside id="aiPanel" hidden>
+    <div class="ai-head drag">
+      <h3>Assistant</h3>
+      <select id="modelSelect" title="Local Ollama model"></select>
+    </div>
+    <div id="aiStatus" class="ai-status"></div>
+    <div class="ai-sec">
+      <div class="sel-label"><span id="selCount">No cards selected</span><button id="clearSel" class="linkish">Clear</button></div>
+      <div id="selChips" class="chips"></div>
+      <div class="ai-row">
+        <button id="aiSummarise" class="btn">Summarise board</button>
+        <button id="aiRelated" class="btn">Find related</button>
+      </div>
+      <div class="ai-row">
+        <button id="aiLinkAll" class="btn" title="Connect every strongly related pair on this board">Link related now</button>
+        <label class="switch" title="Connect each new clip to related cards automatically"><input type="checkbox" id="autoLinkToggle" checked /><span class="track"></span>Auto-link</label>
+      </div>
+    </div>
+    <form id="askForm" class="ask">
+      <textarea id="askInput" rows="2" placeholder="Ask about your clips…"></textarea>
+      <button type="submit" id="askBtn" class="btn primary" title="Ask (Enter)"><span class="ic-wrap" data-icon="arrow-up"></span></button>
+    </form>
+    <div id="aiOutput" class="ai-output"><p class="placeholder">Answers come from a local model through Ollama and only use your saved clips. Select cards to focus the answer.</p></div>
+    <div id="aiFooter" class="ai-footer" hidden><button id="pinSummary" class="btn">Save summary to board</button></div>
+    <div id="aiSources" class="sources"></div>
+  </aside>
+</div>
+
+<div id="popover" class="popover" hidden></div>
+
+<div id="noteDialog" class="modal" hidden>
+  <div class="modal-box">
+    <h3>New note</h3>
+    <textarea id="noteText" rows="8" placeholder="Write or paste something…"></textarea>
+    <div class="modal-actions"><span class="muted small">Ctrl Enter to add</span><button id="noteCancel" class="btn">Cancel</button><button id="noteSave" class="btn primary">Add card</button></div>
+  </div>
+</div>
+<div id="promptDialog" class="modal" hidden>
+  <div class="modal-box small">
+    <h3 id="promptTitle">Name</h3>
+    <input id="promptInput" type="text" maxlength="60" />
+    <div class="modal-actions"><button id="promptCancel" class="btn">Cancel</button><button id="promptOk" class="btn primary">OK</button></div>
+  </div>
+</div>
+<div id="viewer" class="modal viewer" hidden>
+  <div class="viewer-box">
+    <header class="viewer-head">
+      <span id="viewerTitle"></span>
+      <div class="viewer-actions">
+        <button id="viewerCopy" class="btn"><span class="ic-wrap" data-icon="copy"></span>Copy</button>
+        <button id="viewerClose" class="btn icon" title="Close (Esc)" data-icon="x"></button>
+      </div>
+    </header>
+    <div id="viewerBody" class="viewer-body"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+
+<script src="../node_modules/@highlightjs/cdn-assets/highlight.min.js"></script>
+<script src="icons.js"></script>
+<script src="cardview.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
